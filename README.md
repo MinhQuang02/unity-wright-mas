@@ -56,14 +56,13 @@ unity/com.mas.tools/   Unity Editor package (C#), targets Unity 6.3 LTS     [pla
 
 ## Contributing
 
-`main` is protected: every change goes through a pull request and needs a green CI (`ci-ok` and
-`pr-title`) before anyone can merge it. PRs are squash-merged, so the **PR title** must follow
-[Conventional Commits](https://www.conventionalcommits.org/) (`feat: ...`, `fix: ...`,
-`chore: ...`); it becomes the commit message and drives the changelog.
+`main` is protected: every change goes through a pull request that needs a green CI, and the **PR
+title** must follow [Conventional Commits](https://www.conventionalcommits.org/) because it becomes
+the squash commit and drives the changelog. Releases are automated with
+[release-please](https://github.com/googleapis/release-please).
 
-Releases are automated with [release-please](https://github.com/googleapis/release-please): merging
-to `main` keeps a Release PR up to date; merging that Release PR tags `vX.Y.Z`, builds the Windows
-and macOS installers and publishes the GitHub Release.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow: branches, PR titles, releases, local
+setup and what never to commit.
 
 ## License
 
