@@ -1,0 +1,16 @@
+{
+  "name": "@unity-wright/plugin-mas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "dsh plugin: Planner/Orchestrator and the Task DAG (reuses dsh team/task).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  }
+}

@@ -1,0 +1,29 @@
+appId: io.github.minhquang02.unitywrightmas
+productName: Unity Wright MAS
+artifactName: unity-wright-mas-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**/*
+  - package.json
+asar: true
+# Every runtime dependency is bundled by electron-vite, so there is nothing to rebuild.
+npmRebuild: false
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+
+mac:
+  category: public.app-category.developer-tools
+  target: dmg
+  # No Apple certificate: ad-hoc sign so the app can run on Apple Silicon.
+  identity: '-'
+  hardenedRuntime: false
