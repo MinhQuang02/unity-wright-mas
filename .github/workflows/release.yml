@@ -18,6 +18,9 @@ jobs:
     name: Release PR / tag
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The GitHub App credentials live in this environment, which only `main` may use, so
+    # workflows pushed on other branches cannot read them.
+    environment: release
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}

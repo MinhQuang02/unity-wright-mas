@@ -1,2 +1,9 @@
-# Reviewers are requested automatically; approval is not required to merge.
-* @MinhQuang02
+# PRs that change these paths need an approving review from a code owner (main ruleset:
+# "Require review from Code Owners"). Everything else can be merged by anyone once CI is green.
+
+# Workflows and repository automation: they control CI/CD and can reach release credentials.
+/.github/ @MinhQuang02
+# Which dependencies may run install scripts.
+/pnpm-workspace.yaml @MinhQuang02
+# How versions and releases are produced.
+/release-please-config.json @MinhQuang02
