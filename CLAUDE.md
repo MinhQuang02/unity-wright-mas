@@ -192,7 +192,7 @@ unity/com.mas.tools/   # C# package, [CliCommand] commands for 2D operations    
 **Decided:**
 
 - **Public** repo on a **free** GitHub account (the lower the cost, the better): `github.com/MinhQuang02/unity-wright-mas`, default branch `main`, license **MIT**. GitHub Actions on free runners; builds for Windows + macOS; testing with a personal API key. No cloud deployment: CD is only building and releasing installers.
-- **Branch rules on `main`:** no direct pushes; every change goes through a PR; required CI checks must pass; **no required approvals** — anyone can merge once CI is green. Squash merge, Conventional Commits.
+- **Branch rules on `main`:** no direct pushes; every change goes through a PR; required CI checks must pass; **no required approvals** — anyone can merge once CI is green. Squash merge, Conventional Commits. The team-facing rules (branch names, PR titles, releases, don'ts) live in `CONTRIBUTING.md`; keep it in sync when these rules change.
 - **Release: release-please**, one version for the whole repo. Merging to `main` updates a Release PR (CHANGELOG + version); merging that PR creates the `vX.Y.Z` tag + GitHub Release, then installers are built and attached. The bot authenticates with a **GitHub App** token, because PRs/tags created with `GITHUB_TOKEN` don't trigger other workflows (the Release PR would never get its required checks).
 - First release is `v0.0.0`: a minimal app with no features, only to prove CI/CD and the installers work. `release-please-config.json` sets `initial-version: 0.0.0` (only applies while no release exists), `draft` + `force-tag-creation` (assets are uploaded before the release is published).
 - **Workflows (implemented):**
