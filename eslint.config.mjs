@@ -11,6 +11,7 @@ export default defineConfig(
     '**/out/',
     '**/dist/',
     '**/release/',
+    '**/.dsh-runtime/',
     '**/coverage/',
     '**/test-results/',
     '**/playwright-report/',

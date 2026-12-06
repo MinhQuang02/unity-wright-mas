@@ -6,15 +6,24 @@ import {
   CardHeader,
   CardTitle,
 } from '@renderer/components/ui/card';
-import type { AppInfo } from '@unity-wright/contract';
+import { cn } from '@renderer/lib/utils';
+import type { AppInfo, DshStatus } from '@unity-wright/contract';
 import { useEffect, useState } from 'react';
 
 import { toInfoRows } from './app-info-rows';
+import { describeDshStatus, type StatusTone } from './dsh-status-text';
 
 type State = { status: 'loading' } | { status: 'ready'; info: AppInfo } | { status: 'error' };
 
+const toneClass: Record<StatusTone, string> = {
+  pending: 'text-muted-foreground',
+  ok: 'text-emerald-600 dark:text-emerald-400',
+  error: 'text-destructive',
+};
+
 export function App() {
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [dsh, setDsh] = useState<DshStatus>({ state: 'starting' });
 
   useEffect(() => {
     window.api.getAppInfo().then(
@@ -24,7 +33,12 @@ export function App() {
       },
       () => setState({ status: 'error' }),
     );
+    window.api
+      .getDshStatus()
+      .then(setDsh, (error: unknown) => setDsh({ state: 'error', message: String(error) }));
   }, []);
+
+  const dshText = describeDshStatus(dsh);
 
   return (
     <main className="flex min-h-screen items-center justify-center p-8">
@@ -39,8 +53,8 @@ export function App() {
             )}
           </CardTitle>
           <CardDescription>
-            Multi-agent harness for making Unity 2D games. This build only checks that packaging and
-            releases work.
+            Multi-agent harness for making Unity 2D games. This build only checks that packaging,
+            releases and the embedded dsh runtime work.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -64,6 +78,13 @@ export function App() {
                     </dd>
                   </div>
                 ))}
+                <dt className="text-muted-foreground">dsh runtime</dt>
+                <dd
+                  className={cn('font-mono break-words', toneClass[dshText.tone])}
+                  data-testid="dsh-status"
+                >
+                  {dshText.text}
+                </dd>
               </dl>
             </>
           )}

@@ -5,6 +5,7 @@ CHANGELOG.md
 .nx/
 out/
 release/
+.dsh-runtime/
 coverage/
 test-results/
 playwright-report/

@@ -8,8 +8,19 @@ files:
   - out/**/*
   - package.json
 asar: true
-# Every runtime dependency is bundled by electron-vite, so there is nothing to rebuild.
+# The app has no runtime `dependencies`: electron-vite bundles everything except dsh, which
+# ships as a flat runtime folder (see scripts/deploy-dsh-runtime.mjs) outside app.asar. Its
+# native addons (koffi, node-pty, node-addon-require-builtin) are Node-API prebuilds per
+# OS/arch, so nothing needs rebuilding for Electron.
 npmRebuild: false
+extraResources:
+  # electron-builder always drops a `node_modules` folder at the root of `from`, so copy the
+  # runtime's node_modules itself.
+  - from: .dsh-runtime/node_modules
+    to: dsh-runtime/node_modules
+    filter:
+      - '**/*'
+      - '!**/*.map'
 publish: null
 
 win:

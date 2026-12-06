@@ -8,6 +8,9 @@ const pkg = JSON.parse(readFileSync(join(appRoot, 'package.json'), 'utf8')) as {
   productName: string;
   version: string;
 };
+const dshRuntimePkg = JSON.parse(
+  readFileSync(join(appRoot, '..', '..', 'packages', 'dsh-runtime', 'package.json'), 'utf8'),
+) as { dependencies: Record<string, string> };
 
 /** Path of the executable produced by `electron-builder --dir` (the `package` target). */
 function packagedExecutable(): string {
@@ -38,6 +41,22 @@ test('packaged app starts and reports its version', async () => {
     await expect(window.getByTestId('build-status')).toHaveText('Build OK');
     await expect(window.getByTestId('app-version')).toHaveText(`v${pkg.version}`);
     await expect(window).toHaveTitle(`${pkg.productName} v${pkg.version}`);
+  } finally {
+    await app.close();
+  }
+});
+
+test('packaged app starts the embedded dsh runtime', async () => {
+  // A cold dsh start initializes its profile first and can take a while on CI runners.
+  test.setTimeout(150_000);
+  const app = await electron.launch({ executablePath: packagedExecutable() });
+  try {
+    const window = await app.firstWindow();
+    const dshVersion = dshRuntimePkg.dependencies['@deepseek-ai/dsh'];
+    await expect(window.getByTestId('dsh-status')).toHaveText(
+      `connected (dsh ${dshVersion}, deepseek-harness-sdk-runtime 0.0.1)`,
+      { timeout: 120_000 },
+    );
   } finally {
     await app.close();
   }
