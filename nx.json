@@ -33,8 +33,11 @@
       "inputs": ["default", "^production"],
       "cache": true
     },
+    "deploy-dsh": {
+      "cache": false
+    },
     "package": {
-      "dependsOn": ["build"],
+      "dependsOn": ["build", "deploy-dsh"],
       "cache": false
     },
     "e2e": {

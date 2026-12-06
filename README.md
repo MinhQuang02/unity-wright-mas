@@ -8,7 +8,8 @@ The app is an Electron shell around [DeepSeek Harness (dsh)](https://github.com/
 dsh is the agent runtime, and the MAS (Planner, Orchestrator, specialized agents) runs on top of it
 as dsh plugins. Models are bring-your-own-key: any Anthropic- or OpenAI-compatible API.
 
-> **Status:** early scaffold. `v0.0.0` only proves that the build, CI and release pipeline work.
+> **Status:** early scaffold. `v0.0.0` only proves that the build, CI and release pipeline work
+> and that the embedded dsh runtime starts.
 
 ## Install a release
 
@@ -43,6 +44,7 @@ pnpm format       # format everything with Prettier
 apps/desktop/          Electron app (electron-vite, React, Tailwind, shadcn/ui; electron-builder)
 packages/
   contract/            zod schemas shared by the app, the dsh runtime and plugins
+  dsh-runtime/         the pinned dsh runtime the app ships, plus helpers to locate and load it
   plugin-mas/          Planner/Orchestrator + Task DAG (dsh plugin)        [placeholder]
   plugin-context/      layered context assembly per agent (dsh plugin)      [placeholder]
   plugin-unity/        tools for driving the Unity Editor (dsh plugin)      [placeholder]

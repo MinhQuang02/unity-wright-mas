@@ -25,7 +25,12 @@ updates:
       # Types must match the Node major we target (.nvmrc).
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # Pinned to a version dsh's native addon supports; upgrade together with dsh.
+      - dependency-name: electron
     groups:
+      # dsh and its SDK client must stay on the same version.
+      dsh:
+        patterns: ['@deepseek-ai/*']
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]

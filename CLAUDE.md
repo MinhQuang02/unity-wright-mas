@@ -119,27 +119,27 @@ Additional business requirements: use the correct names for Unity components; vi
 
 **Decided:**
 
-| Layer         | Decision                                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| App / harness | Electron; dsh; builds for Windows + macOS                                                                                 |
-| Language      | TypeScript throughout, **including the MAS** (runs inside dsh as plugins); C# only for the package that runs inside Unity |
-| Desktop build | electron-vite + electron-builder                                                                                          |
-| UI            | React + Tailwind + shadcn/ui                                                                                              |
-| Monorepo      | pnpm workspaces + **Nx**                                                                                                  |
-| Lint / format | ESLint + Prettier                                                                                                         |
-| Tests         | Vitest (unit) + Playwright smoke test that launches the packaged Electron app on CI                                       |
-| Storage       | Sessions: dsh's JSONL; MAS: SQLite via better-sqlite3 + Drizzle                                                           |
-| Unity         | Unity 6.3 LTS (`6000.3.x`; exact patch pinned when Unity CI is added)                                                     |
+| Layer         | Decision                                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| App / harness | Electron **pinned to `44.11.5`** (dsh's native addon only runs on listed Electron builds, see dsh notes); dsh; builds for Windows + macOS |
+| Language      | TypeScript throughout, **including the MAS** (runs inside dsh as plugins); C# only for the package that runs inside Unity                 |
+| Desktop build | electron-vite + electron-builder                                                                                                          |
+| UI            | React + Tailwind + shadcn/ui                                                                                                              |
+| Monorepo      | pnpm workspaces + **Nx**                                                                                                                  |
+| Lint / format | ESLint + Prettier                                                                                                                         |
+| Tests         | Vitest (unit) + Playwright smoke test that launches the packaged Electron app on CI                                                       |
+| Storage       | Sessions: dsh's JSONL; MAS: SQLite via better-sqlite3 + Drizzle                                                                           |
+| Unity         | Unity 6.3 LTS (`6000.3.x`; exact patch pinned when Unity CI is added)                                                                     |
 
 **Proposed _(not decided)_:**
 
-| Layer           | Proposal                                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop runtime | Main: windows, `safeStorage`, Unity management, auto-update. The dsh runtime runs in a `utilityProcess` and talks to main through dsh's `sdk` profile (JSON-RPC over stdio)     |
-| Harness         | dsh **pinned to an exact version**, used as a dependency + a custom profile; patch the core with `pnpm patch`, don't fork                                                       |
-| Unity bridge    | Unity CLI (`unity mcp`) + the Pipeline package (REST API inside the Editor, survives domain reloads; beta/experimental). Fallback: CoplayDev MCP for Unity (needs Python 3.10+) |
-| UI libraries    | Zustand, TanStack Query, Monaco diff, React Flow (DAG), dockview (multiple sessions), xterm.js                                                                                  |
-| Contract        | zod schemas in a shared package                                                                                                                                                 |
+| Layer           | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop runtime | Main: windows, `safeStorage`, Unity management, auto-update. _(Tentative, implemented in v0.0.0)_ dsh runs as a child process started by `@deepseek-ai/dsh-sdk-client` (`HarnessClient`, `sdk` profile, JSON-RPC over stdio): the client spawns `process.execPath` (the Electron binary) with `ELECTRON_RUN_AS_NODE=1`. Not a `utilityProcess`, because the SDK client owns the spawn. Hardening to revisit: the RunAsNode Electron fuse must stay enabled. |
+| Harness         | dsh **pinned to an exact version**, used as a dependency + a custom profile; patch the core with `pnpm patch`, don't fork                                                                                                                                                                                                                                                                                                                                   |
+| Unity bridge    | Unity CLI (`unity mcp`) + the Pipeline package (REST API inside the Editor, survives domain reloads; beta/experimental). Fallback: CoplayDev MCP for Unity (needs Python 3.10+)                                                                                                                                                                                                                                                                             |
+| UI libraries    | Zustand, TanStack Query, Monaco diff, React Flow (DAG), dockview (multiple sessions), xterm.js                                                                                                                                                                                                                                                                                                                                                              |
+| Contract        | zod schemas in a shared package                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 Why TypeScript: the dsh core is TypeScript/Node, and every component is a plugin on Cordis. Writing the MAS in Python would put its logic outside the harness, add a process + IPC layer, and require bundling a Python runtime for each OS.
 
@@ -149,6 +149,7 @@ Why TypeScript: the dsh core is TypeScript/Node, and every component is a plugin
 apps/desktop/          # Electron main + preload + renderer; electron-builder config; Playwright e2e/
 packages/
   contract/            # zod schemas + IPC contracts (DesktopApi)
+  dsh-runtime/         # pins dsh + SDK client; helpers to locate/load a runtime folder
   plugin-mas/          # Planner/Orchestrator + Task DAG (reuses dsh's team/task)   [placeholder]
   plugin-context/      # layered context assembly per agent                       [placeholder]
   plugin-unity/        # tools for calling Unity                                  [placeholder]
@@ -163,15 +164,19 @@ unity/com.mas.tools/   # C# package, [CliCommand] commands for 2D operations    
 **Repo conventions:**
 
 - Workspace packages are `@unity-wright/*`, ESM, and export their **TypeScript source** (`exports: ./src/index.ts`); there is no per-package build. electron-vite bundles them into the app.
-- In `apps/desktop`, every dependency is a **devDependency** because electron-vite bundles everything, so electron-builder packages no `node_modules`. Anything that can't be bundled (native addons, dsh's dynamically loaded plugins) needs a real runtime `dependencies` entry plus packaging config.
+- In `apps/desktop`, every dependency is a **devDependency** because electron-vite bundles everything, so electron-builder packages no `node_modules`. dsh is the exception, shipped as a separate runtime folder (next point).
+- **dsh packaging:** dsh's tree has ~670 packages and **109 required peer dependencies**, which electron-builder's pnpm collector does not ship. So `packages/dsh-runtime` pins dsh; `deploy-dsh` (`apps/desktop/scripts/deploy-dsh-runtime.mjs`) runs `pnpm deploy --legacy --prod --node-linker=hoisted` into `apps/desktop/.dsh-runtime` (gitignored); electron-builder copies its `node_modules` to `resources/dsh-runtime/node_modules` via `extraResources` (outside `app.asar`; `from` must point at the `node_modules` folder itself, because electron-builder always drops a root `node_modules`). In dev the app uses `packages/dsh-runtime` directly. The Nx `package` target depends on `build` + `deploy-dsh`.
+- The app sets `DSH_TELEMETRY_MODE=DISABLED` for dsh (fully local; dsh otherwise has OTLP product telemetry) and `DSH_HOME=<userData>/dsh`.
+- Installer size with dsh: ~282 MB for Windows (~1 GB unpacked, 34k files; NSIS build ~10 min). Biggest item: LibreOffice kit (~340 MB, for dsh's Office skills) → trim later by disabling the Office skill/tools in our profile and excluding the kit.
 - TypeScript is pinned to `~6.0` (typescript-eslint and Nx support `<6.1`; `typescript@latest` is the Go-native 7.x). TS 6 defaults `types` to `[]`, so each tsconfig lists the ambient types it needs.
-- pnpm 12 blocks dependency build scripts by default; allow them in `pnpm-workspace.yaml` → `allowBuilds`.
-- Electron ≥45 downloads its binary lazily on first use (no postinstall).
+- pnpm 12 blocks dependency build scripts by default; allow them in `pnpm-workspace.yaml` → `allowBuilds`. Allowed: `nx`, `node-pty` (prebuild check + copies `conpty.dll` on Windows), `@deepseek-ai/dsh-subprocess-local` (`chmod +x` node-pty's `spawn-helper`). Denied: `koffi` (prebuilds come from `@koromix/koffi-<os>` packages), `protobufjs` (warning only), `electron-winstaller` (Squirrel, unused).
+- Electron downloads its binary lazily on first use (no postinstall).
+- Known peer warning: `@opentelemetry/api` 1.10 vs OpenTelemetry SDK peers `<1.10` inside dsh's tree (upstream); harmless.
 - shadcn/ui: `apps/desktop/components.json`; add components with `pnpm dlx shadcn@latest add <name>` from `apps/desktop`, then check that imports use `@renderer/lib/utils` (the CLI can't detect electron-vite and may pick a wrong `cn` import).
 - macOS builds are ad-hoc signed (`identity: '-'`, `hardenedRuntime: false`) so they run on Apple Silicon without a certificate.
 
 **dsh notes:** github.com/deepseek-ai/deepseek-harness (MIT), developer preview → always pin the version. Try it with `npx @deepseek-ai/dsh web` (UI at `127.0.0.1:3080`). Built in: `anthropic-messages` / `openai-completions` / `openai-responses` providers, MCP client, skills, subagents, approval + sandbox. Plugins use `ctx.tools`, `ctx.llm`, `ctx.sessions`. dsh loads the chain of `AGENTS.md` files from the project root.
-**Packaging facts (checked 2026-12-06, `@deepseek-ai/dsh@0.2.2-rc.5`):** needs Node `>=24.9.0` (Electron 43–45 bundle Node 24.23, so dsh can run in a `utilityProcess`); ~90 `@deepseek-ai/*` packages; `dsh-sdk-app` = stdio JSON-RPC serving over `dsh-base`; one native dependency, `node-addon-require-builtin` (N-API, prebuilt per OS/arch via optionalDependencies → install and package on each target OS/arch runner, no rebuild for Electron needed).
+**Packaging facts (checked 2026-12-06, `@deepseek-ai/dsh@0.2.2-rc.5`):** needs Node `>=24.9.0`; ~340 `@deepseek-ai/*` packages (~670 total); `dsh-sdk-app` = stdio JSON-RPC serving over `dsh-base`. The SDK `initialize` handshake needs no API key (it validates the provider/model route only) and returns `serverInfo { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' }`; a cold start takes ~8–40 s. Native addons are Node-API prebuilds per OS/arch (`node-addon-require-builtin`, `koffi`, `node-pty`) → install and package on each target OS/arch runner, no rebuild. **`node-addon-require-builtin` fingerprints the runtime and only accepts listed Electron builds** (0.1.10: 43.0.0, 44.0.0, 44.7.0, 44.11.5, 45.0.0-alpha.6); any other Electron fails dsh host preparation. So Electron is pinned and upgraded only together with dsh (Dependabot ignores `electron`). Plain Node 24 also works (the CLI).
 
 ## 9. Models & BYOK
 

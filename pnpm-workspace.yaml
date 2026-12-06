@@ -3,5 +3,9 @@ packages:
   - packages/*
   - profiles/*
 allowBuilds:
+  '@deepseek-ai/dsh-subprocess-local': true
   electron-winstaller: false
+  koffi: false
+  node-pty: true
   nx: true
+  protobufjs: false
