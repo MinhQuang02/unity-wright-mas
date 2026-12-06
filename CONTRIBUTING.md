@@ -6,6 +6,7 @@ How to propose changes, name branches and commits, and ship releases in this rep
 
 - **Nobody pushes to `main` directly.** GitHub blocks it; every change goes through a pull request (PR).
 - A PR **can only be merged when CI is green**: the `ci-ok` and `pr-title` checks must pass. No approval is required, so anyone can merge a green PR, but asking someone to take a look is still encouraged.
+- **Exception:** a PR that changes `.github/` (workflows, Dependabot, CODEOWNERS), `pnpm-workspace.yaml` or `release-please-config.json` also needs an approval from a code owner (see `.github/CODEOWNERS`), because these files control CI/CD and release credentials.
 - The repository only allows **squash merging**: each PR becomes exactly one commit on `main`, and **the PR title becomes that commit message**.
 - Versions, the changelog and releases are **generated automatically from PR titles**. A wrong title means a wrong changelog.
 
@@ -74,6 +75,7 @@ Do not create `v*` tags yourself (GitHub blocks it) and do not edit `CHANGELOG.m
 ## 5. Local setup
 
 - Node.js **24** (see `.nvmrc`). Run `corepack enable` once, then `pnpm install`.
+- **Commit with your GitHub no-reply email**, since commit history is public. Find it in GitHub → Settings → Emails (tick "Keep my email addresses private"), then run `git config user.email "<id>+<username>@users.noreply.github.com"` in the repository.
 - Use **pnpm** only; do not add packages with npm or yarn.
 - Common commands: `pnpm dev` (run the app) · `pnpm check` (check everything) · `pnpm e2e` (package the app and run the smoke test) · `pnpm format`.
 - On commit, a hook runs ESLint and Prettier on staged files. If it fails, fix the problem; **do not use `--no-verify`**.
