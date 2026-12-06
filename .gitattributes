@@ -1,0 +1,31 @@
+# Normalize line endings: LF in the repo and in working trees on every OS.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Unity serialized YAML: merge with Unity's Smart Merge (UnityYAMLMerge) when configured,
+# and hide from diffs/stats on GitHub.
+*.unity     text eol=lf merge=unityyamlmerge linguist-generated
+*.prefab    text eol=lf merge=unityyamlmerge linguist-generated
+*.asset     text eol=lf merge=unityyamlmerge linguist-generated
+*.mat       text eol=lf merge=unityyamlmerge linguist-generated
+*.anim      text eol=lf merge=unityyamlmerge linguist-generated
+*.controller text eol=lf merge=unityyamlmerge linguist-generated
+*.meta      text eol=lf
+
+# Binaries
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.icns binary
+*.psd  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.ttf  binary
+*.otf  binary
+*.woff binary
+*.woff2 binary
+*.zip  binary

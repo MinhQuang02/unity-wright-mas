@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build output
+out/
+dist/
+release/
+*.tsbuildinfo
+
+# Tooling caches
+.nx/cache/
+.nx/workspace-data/
+coverage/
+test-results/
+playwright-report/
+.eslintcache
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Personal / local-only files
+CLAUDE.local.md
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Unity (package + sample projects under unity/)
+/unity/**/[Ll]ibrary/
+/unity/**/[Tt]emp/
+/unity/**/[Oo]bj/
+/unity/**/[Bb]uild/
+/unity/**/[Bb]uilds/
+/unity/**/[Ll]ogs/
+/unity/**/[Uu]ser[Ss]ettings/
+/unity/**/[Mm]emoryCaptures/
+/unity/**/*.csproj
+/unity/**/*.sln
+/unity/**/.vs/
