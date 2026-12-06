@@ -1,0 +1,16 @@
+{
+  "name": "@unity-wright/plugin-context",
+  "version": "0.0.0",
+  "private": true,
+  "description": "dsh plugin: layered context assembly per agent.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  }
+}

@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+# Written by release-please; keep its formatting untouched.
+CHANGELOG.md
+.release-please-manifest.json
+.nx/
+out/
+release/
+coverage/
+test-results/
+playwright-report/
+unity/

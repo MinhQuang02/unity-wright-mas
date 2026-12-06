@@ -1,0 +1,50 @@
+{
+  "name": "unity-wright-mas",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Desktop multi-agent harness for making Unity 2D games, built on DeepSeek Harness (dsh).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MinhQuang02/unity-wright-mas.git"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "dev": "nx run @unity-wright/desktop:dev",
+    "build": "nx run-many -t build",
+    "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "check": "nx run-many -t lint typecheck test build",
+    "package": "nx run @unity-wright/desktop:package",
+    "e2e": "nx run @unity-wright/desktop:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css,html}": "prettier --write"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "nx": "^24.1.1",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@unity-wright/plugin-checkpoint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "dsh plugin: checkpoints in a shadow git repo (excludes Library/, Temp/, Logs/).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  }
+}

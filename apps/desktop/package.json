@@ -1,0 +1,40 @@
+{
+  "name": "@unity-wright/desktop",
+  "productName": "Unity Wright MAS",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Desktop multi-agent harness for making Unity 2D games.",
+  "license": "MIT",
+  "author": "unity-wright-mas contributors",
+  "homepage": "https://github.com/MinhQuang02/unity-wright-mas",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/renderer/tsconfig.json",
+    "test": "vitest run --dir src --passWithNoTests",
+    "package": "electron-builder --dir --publish never",
+    "dist": "electron-builder --publish never",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@unity-wright/contract": "workspace:*",
+    "@vitejs/plugin-react": "^6.3.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "radix-ui": "^1.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  }
+}

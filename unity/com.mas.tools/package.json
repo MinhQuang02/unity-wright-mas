@@ -1,0 +1,12 @@
+{
+  "name": "com.mas.tools",
+  "version": "0.0.0",
+  "displayName": "MAS Tools",
+  "description": "Editor commands that the Unity Wright MAS desktop app uses to drive Unity 2D projects.",
+  "unity": "6000.3",
+  "license": "MIT",
+  "author": {
+    "name": "unity-wright-mas contributors",
+    "url": "https://github.com/MinhQuang02/unity-wright-mas"
+  }
+}

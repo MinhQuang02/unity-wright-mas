@@ -1,0 +1,16 @@
+{
+  "name": "@unity-wright/store",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SQLite storage for the MAS tables (better-sqlite3 + Drizzle).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  }
+}

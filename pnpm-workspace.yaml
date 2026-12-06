@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+  - profiles/*
+allowBuilds:
+  electron-winstaller: false
+  nx: true
